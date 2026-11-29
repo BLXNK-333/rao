@@ -7,10 +7,10 @@ from ..eventbus import EventBus, Subscriber
 
 
 class BackendService:
-    def __init__(self):
+    def __init__(self, sync_db: SyncDB, report_builder: ReportBuilder):
         self._logger = logging.getLogger(__name__)
-        self.sync_db = SyncDB()
-        self.report_builder = ReportBuilder()
+        self.sync_db = sync_db
+        self.report_builder = report_builder
 
         self.subscribe()
 

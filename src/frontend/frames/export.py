@@ -212,7 +212,7 @@ class Export(ttk.Frame):
 
         monthly_section = ExportSection(
             parent=container,
-            title="Экспорт ежемесячного отчёта",
+            title="Экспорт ежемесячного отчёта (ВОИС)",
             labels=[("Месяц:", "month"), ("Год:", "year")],
             variables=month_vars,
             options={"month": self.MONTHS, "year": years},
@@ -233,7 +233,7 @@ class Export(ttk.Frame):
 
         quarterly_section = ExportSection(
             parent=container,
-            title="Экспорт квартального отчёта",
+            title="Экспорт квартального отчёта (РАО)",
             labels=[("Квартал:", "quarter"), ("Год:", "year")],
             variables=quarter_vars,
             options={"quarter": quarters, "year": years},

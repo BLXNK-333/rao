@@ -81,6 +81,10 @@ class ConfigKey(str, Enum):
     CARD_PIN = "CARD_PIN"
     SONG_TOOLTIPS = "SONG_TOOLTIPS"
     REPORT_TOOLTIPS = "REPORT_TOOLTIPS"
+    CITY = "CITY"
+    GTRK_NAME = "GTRK_NAME"
+    DIRECTOR_FIO = "DIRECTOR_FIO"
+    VOIS_FOOTNOTES = "VOIS_FOOTNOTES"
     # etc.
 
 
@@ -157,10 +161,17 @@ class EventType:
             PATH_CHANGED = "VIEW.CARD.PATH_CHANGED"
 
         class SETTINGS:
+            # На ON_CHANGE публикуется словарь со всеми настройками (Идет в DB).
             ON_CHANGE = "VIEW.SETTING.ON_CHANGE"
+
+            # События для frontend (Возможно так сделано, чтобы снизить зависимости).
             CARD_TRANSPARENCY = "VIEW.SETTING.CARD_TRANSPARENCY"
             CARD_PIN = "VIEW.SETTING.CARD_PIN"
             HEADER_TOOLTIPS_STATE = "VIEW.SETTING.HEADER_TOOLTIPS_STATE"
+            CITY = "VIEW.SETTING.CITY"
+            GTRK_NAME = "VIEW.SETTING.GTRK_NAME"
+            DIRECTOR_FIO = "VIEW.SETTING.DIRECTOR_FIO"
+            VOIS_FOOTNOTES = "VIEW.SETTING.VOIS_FOOTNOTES"
 
         class UI:
             CLOSE_WINDOW = "VIEW.UI.CLOSE_WINDOW"

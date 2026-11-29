@@ -1,4 +1,6 @@
 from .backend.service import BackendService
+from .backend.db.sync_db import SyncDB
+from .backend.export.builder import ReportBuilder
 from .frontend.window import Window
 
 from .backend.db.order_map import DEFAULT_CARD_VALUES, FIELD_MAPS
@@ -20,16 +22,26 @@ def bootstrap():
     # Backend initialization
     # -------------------------------
     set_logging_config()
-    backend = BackendService()
 
-    songs_table_cols_state = backend.sync_db.get_state(STATE.SONGS_COL_SIZE)
-    report_table_cols_state = backend.sync_db.get_state(STATE.REPORT_COL_SIZE)
-    monthly_path_state = backend.sync_db.get_state(STATE.MONTHLY_PATH)
-    quarterly_path_state = backend.sync_db.get_state(STATE.QUARTERLY_PATH)
-    songs_table_sort_state = backend.sync_db.get_state(STATE.SONGS_SORT)
-    report_table_sort_state = backend.sync_db.get_state(STATE.REPORT_SORT)
+    sync_db = SyncDB()
 
-    settings_dict = backend.sync_db.get_settings()
+    # Подтягиваем состояния до инициализации frontend
+    songs_table_cols_state = sync_db.get_state(STATE.SONGS_COL_SIZE)
+    report_table_cols_state = sync_db.get_state(STATE.REPORT_COL_SIZE)
+    monthly_path_state = sync_db.get_state(STATE.MONTHLY_PATH)
+    quarterly_path_state = sync_db.get_state(STATE.QUARTERLY_PATH)
+    songs_table_sort_state = sync_db.get_state(STATE.SONGS_SORT)
+    report_table_sort_state = sync_db.get_state(STATE.REPORT_SORT)
+
+    settings_dict = sync_db.get_settings()
+
+    report_builder = ReportBuilder(
+        city=settings_dict.get(ConfigKey.CITY),
+        gtrk_name=settings_dict.get(ConfigKey.GTRK_NAME),
+        director_fio=settings_dict.get(ConfigKey.DIRECTOR_FIO),
+        vois_footnotes=settings_dict.get(ConfigKey.VOIS_FOOTNOTES)
+    )
+    backend = BackendService(sync_db, report_builder)
 
     # -------------------------------
     # UI initialization
@@ -78,7 +90,7 @@ def bootstrap():
     )
     settings = Settings(
         parent=window.content,
-        settings=settings_dict,
+        settings=settings_dict, # noqa
         version=__version__,
         github_url="https://github.com/BLXNK-333/rao"
     )

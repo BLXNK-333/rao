@@ -51,7 +51,11 @@ def generate_xlsx_month_report(
     year: int,
     data: List[List[str]],
     save_path: Union[str, Path],
-    table_headers: List[str]
+    table_headers: List[str],
+    city: str,
+    gtrk_name: str,
+    director_fio: str,
+    vois_footnotes: bool
 ):
     save_path = Path(save_path)
     workbook = xlsxwriter.Workbook(save_path)
@@ -104,11 +108,29 @@ def generate_xlsx_month_report(
         'align': 'center', 'valign': 'top'
     })
 
+    f_sign_title = workbook.add_format({
+        'font_name': 'Times New Roman',
+        'font_size': 14,
+        'bold': True,
+        'underline': True,
+        'align': 'center',
+        'valign': 'bottom',
+    })
+
+    f_sign_fio = workbook.add_format({
+        'font_name': 'Times New Roman',
+        'font_size': 14,
+        'bold': False,
+        'underline': True,
+        'align': 'center',
+        'valign': 'bottom',
+    })
+
     # ── header row ───────────────────────────────────────────────────
     header_text = (
         f"Отчет  об использованных фонограммах за период {_get_russian_period_text(month, year)} "
-        "в эфире радиоканала « Радио России Астрахань » - город федерального, регионального, "
-        "республиканского либо краевого значения осуществляющего трансляцию"
+        f"в эфире радиоканала « Радио России {city} » (ГТРК «{gtrk_name}») - город федерального, "
+        f"регионального, республиканского либо краевого значения осуществляющего трансляцию"
     )
     worksheet.merge_range("A1:F1", header_text, f_header)
     worksheet.set_row(0, 52.5)
@@ -125,18 +147,22 @@ def generate_xlsx_month_report(
             fmt = f_body_center if col_idx == 3 else f_body
             worksheet.write(row_idx, col_idx, val, fmt)
 
-    # ── empty row after table ────────────────────────────────────────
-    footer_start = len(data) + 2
-    worksheet.set_row(footer_start, 31.5)
+    footer_start = len(data)
+    if vois_footnotes:
+        # ── empty row after table ────────────────────────────────────────
+        footer_start += 2
+        worksheet.set_row(footer_start, 31.5)
 
-    # ── footer lines ─────────────────────────────────────────────────
-    footer_lines = [
-        "* ВГТРК ГТРК «Культура» (правопреемник Государственного дома радиовещания и звукозаписи ГДРЗ)",
-        "* Self - Release –  творческая продукция исполнителя, доступная для продаж или распространения"
-    ]
-    for i, line in enumerate(footer_lines):
-        worksheet.merge_range(footer_start + 1 + i, 0, footer_start + 1 + i, 5, line, f_footer)
-        worksheet.set_row(footer_start + 1 + i, 21)
+        # ── footer lines ─────────────────────────────────────────────────
+        footer_lines = [
+            "* ВГТРК ГТРК «Культура» (правопреемник Государственного дома радиовещания и звукозаписи ГДРЗ)",
+            "* Self - Release –  творческая продукция исполнителя, доступная для продаж или распространения"
+        ]
+        for i, line in enumerate(footer_lines):
+            worksheet.merge_range(footer_start + 1 + i, 0, footer_start + 1 + i, 5, line, f_footer)
+            worksheet.set_row(footer_start + 1 + i, 21)
+    else:
+        footer_start -= 1
 
     # ── 2 empty rows ────────────────────────────────────────────────
     worksheet.set_row(footer_start + 3, 21)
@@ -145,7 +171,21 @@ def generate_xlsx_month_report(
     # ── signature row ────────────────────────────────────────────────
     sign_row = footer_start + 5
     worksheet.merge_range(sign_row, 0, sign_row, 2, "М.П.    _________________________   ", f_sign)
-    worksheet.merge_range(sign_row, 3, sign_row, 5, "Директор ГТРК" + " " * 42, f_sign_underline)
+
+    worksheet.merge_range(
+        sign_row, 3, sign_row, 5,
+        "",
+        f_sign
+    )
+
+    worksheet.write_rich_string(
+        sign_row, 3,
+        f_sign_title,
+        "Директор ГТРК    ",
+        f_sign_fio,
+        "\u00A0" * 10 + director_fio + "\u00A0" * 10,
+        f_sign
+    )
     worksheet.set_row(sign_row, 21)
 
     # ── signature explain ────────────────────────────────────────────
@@ -172,7 +212,10 @@ def generate_xlsx_quarter_report(
     year: int,
     data: List[List],
     save_path: Union[str, Path],
-    table_headers: List[str]
+    table_headers: List[str],
+    city: str,
+    gtrk_name: str,
+    **kwargs
 ):
 
     save_path = Path(save_path)
@@ -225,8 +268,8 @@ def generate_xlsx_quarter_report(
 
     # ── строки 2–5: подзаголовки ──────────────────────────────────────
     subtitle_lines = [
-        [fmt_subtitle_bold, 'ВГТРК/ГТРК: ', fmt_subtitle_normal, '"Лотос"'],
-        [fmt_subtitle_bold, 'Наименование СМИ: ', fmt_subtitle_normal, '"Радио России - Астрахань"'],
+        [fmt_subtitle_bold, 'ВГТРК/ГТРК: ', fmt_subtitle_normal, f'"{gtrk_name}"'],
+        [fmt_subtitle_bold, 'Наименование СМИ: ', fmt_subtitle_normal, f'"Радио России - {city}"'],
         [fmt_subtitle_bold, 'Отчетный период: ', fmt_subtitle_normal, _get_quarter_period_string(quarter, year)],
         [fmt_subtitle_bold, 'Основной отчет ', fmt_subtitle_normal, '/ отчет об анонсах (нужное выделить / подчеркнуть)']
     ]

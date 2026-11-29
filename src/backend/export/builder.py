@@ -7,7 +7,6 @@ from ...eventbus import EventBus, Event, Subscriber
 from ...enums import EventType, DispatcherType
 
 
-
 class ReportBuilder:
     month_table_headers = [
         "Название фонограммы",
@@ -37,14 +36,27 @@ class ReportBuilder:
         9: "сентябрь", 10: "октябрь", 11: "ноябрь", 12: "декабрь"
     }
 
-    def __init__(self):
+    def __init__(self,
+                 city: str,
+                 gtrk_name: str,
+                 director_fio: str,
+                 vois_footnotes: bool
+                 ):
         self._logger = logging.getLogger(__name__)
         self._formats = ('xlsx', 'csv')
+        self._city = city
+        self._gtrk_name = gtrk_name
+        self._director_fio = director_fio
+        self._vois_footnotes = vois_footnotes
         self.subscribe()
 
     def subscribe(self):
         for event, handler in [
-            (EventType.BACK.DB.REPORT, self.generate_report)
+            (EventType.BACK.DB.REPORT, self.generate_report),
+            (EventType.VIEW.SETTINGS.CITY, self._set_city),
+            (EventType.VIEW.SETTINGS.GTRK_NAME, self._set_gtrk_name),
+            (EventType.VIEW.SETTINGS.DIRECTOR_FIO, self._set_director_fio),
+            (EventType.VIEW.SETTINGS.VOIS_FOOTNOTES, self._set_vois_footnotes)
         ]:
             EventBus.subscribe(
                 event_type=event,
@@ -53,6 +65,18 @@ class ReportBuilder:
                     route_by=DispatcherType.COMMON
                 )
             )
+
+    def _set_city(self, value: str):
+        self._city = value
+
+    def _set_gtrk_name(self, value: str):
+        self._gtrk_name = value
+
+    def _set_director_fio(self, value: str):
+        self._director_fio = value
+
+    def _set_vois_footnotes(self, value: bool):
+        self._vois_footnotes = value
 
     def generate_report(self, report: Union[MonthReport, QuarterReport]):
         if not self._is_valid_format(report):
@@ -119,6 +143,10 @@ class ReportBuilder:
                 report, MonthReport) else generate_xlsx_quarter_report
 
             func(
+                city = self._city,
+                gtrk_name = self._gtrk_name,
+                director_fio = self._director_fio,
+                vois_footnotes = self._vois_footnotes,
                 data=report.data,
                 save_path=report.save_path,
                 table_headers=headers,
@@ -133,4 +161,3 @@ class ReportBuilder:
             )
 
         self._logger.info(f"{label} отчет экспортирован {report.save_path}")
-

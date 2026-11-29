@@ -4,7 +4,7 @@ from typing import Dict, Any, List, Optional
 import tkinter as tk
 from tkinter import ttk, StringVar, BooleanVar
 
-from ..widgets import ScrolledFrame
+from ..widgets import ScrolledFrame, UndoEntry
 from ..icons import Icons
 from ...enums import ConfigKey, EventType, TERM, ICON, GROUP
 from ...eventbus import EventBus, Event
@@ -145,6 +145,30 @@ class InfoRow(ttk.Frame):
         webbrowser.open_new_tab(url)
 
 
+class EntryFrame(BaseFrame):
+    def __init__(
+        self,
+        parent,
+        *,
+        key: ConfigKey,
+        value: str,
+        attr_name: str,
+        event_type: Optional[EventType] = None,
+        group_id: Optional[GROUP] = None
+    ):
+        super().__init__(parent, key, attr_name, event_type, group_id)
+
+        self.var = StringVar(value=value or "")
+        self._bind_trace()
+
+        entry = UndoEntry(self, textvariable=self.var)
+        entry.configure(width=35)
+        self.add_widget(entry)
+
+    def _get_value(self, *_):
+        return self.var.get()
+
+
 class SettingsWidgets(ttk.Frame):
     settings_data: Dict[str, List[Dict[str, Any]]] = {
         "Терминал": [
@@ -211,7 +235,47 @@ class SettingsWidgets(ttk.Frame):
                     "group_id": GROUP.REPORT_TABLE
                 },
             }
-        ]
+        ],
+        "Отчёт": [
+            {
+                "widget_type": EntryFrame,
+                "widget_args": {
+                    "key": ConfigKey.CITY,
+                    "attr_name": "Город:",
+                    "event_type": EventType.VIEW.SETTINGS.CITY,
+                    "group_id": None
+                },
+            },
+            {
+                "widget_type": EntryFrame,
+                "widget_args": {
+                    "key": ConfigKey.GTRK_NAME,
+                    "attr_name": "Название ГТРК:",
+                    "event_type": EventType.VIEW.SETTINGS.GTRK_NAME,
+                    "group_id": None
+                },
+            },
+            {
+                "widget_type": EntryFrame,
+                "widget_args": {
+                    "key": ConfigKey.DIRECTOR_FIO,
+                    "attr_name": "Директор ГТРК:",
+                    "event_type": EventType.VIEW.SETTINGS.DIRECTOR_FIO,
+                    "group_id": None
+                },
+            },
+            {
+                "widget_type": CheckboxFrame,
+                "widget_args": {
+                    "key": ConfigKey.VOIS_FOOTNOTES,
+                    "attr_name": (
+                        "Добавлять сноски в отчёт (ВОИС):"
+                    ),
+                    "event_type": EventType.VIEW.SETTINGS.VOIS_FOOTNOTES,
+                    "group_id": None
+                },
+            },
+        ],
     }
 
     def __init__(
@@ -253,8 +317,9 @@ class SettingsWidgets(ttk.Frame):
                 widget.grid(sticky="ew", padx=5, pady=2)
                 self.vars[key] = widget
 
-                widget.bind("<FocusIn>", remove_focus)
-                widget.bind("<FocusOut>", remove_focus)
+                if not isinstance(widget, EntryFrame):
+                    widget.bind("<FocusIn>", remove_focus)
+                    widget.bind("<FocusOut>", remove_focus)
 
     def _build_about(self):
         section = ttk.LabelFrame(self, text="О программе")
